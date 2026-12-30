@@ -1,14 +1,15 @@
 "use client";
+
 import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
-import { motion, MotionConfig } from "framer-motion";
 import gsap from "gsap";
+import { motion, MotionConfig } from "framer-motion";
 import { events, player } from "@/data/site";
 import { useKenyaToday } from "@/hooks/useKenyaToday";
 import { dayStatus, formatDate } from "@/lib/dates";
 import { button } from "./ui/button";
 
-const nicknames = ["Achanza.", "Jatugo.", "Master Ochang."];
+const nicknames = ["Achanza.", "Jatugo.", "Master Ochang.", "Nding' Ndong'"];
 const short = { day: "numeric", month: "short", year: "numeric" } as const;
 
 function NameWord({
@@ -109,11 +110,6 @@ function ArrangementsLink(): React.JSX.Element {
       href="#farewell"
     >
       Funeral Arrangements
-      {next && (
-        <span className="text-sm font-normal">
-          {next.title} {when}
-        </span>
-      )}
     </a>
   );
 }
