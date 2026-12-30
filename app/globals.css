@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --base: #e8eeef;
+  --ink: #0f2328;
+  --lake: #123f4a;
+  --link: #a8381f;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --base: #0b1c21;
+    --ink: #e3ecee;
+    --lake: #17505d;
+    --link: #f09a85;
+  }
+}
+
+@theme inline {
+  --color-base: var(--base);
+  --color-ink: var(--ink);
+  --color-lake: var(--lake);
+  --color-link: var(--link);
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --font-head: var(--font-headline), system-ui, sans-serif;
+}
+
+@theme {
+  --color-chalk: #e8eeef;
+  --color-deep: #123f4a;
+  --color-night: #0f2328;
+  --color-murram: #a8381f;
+  --spacing-nav: 3.5rem;
+  --spacing-section: clamp(4rem, 12vw, 8rem);
+  --animate-chalk: chalk 2.2s ease-out both;
+  @keyframes chalk {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@utility wrap {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: calc(
+      var(--spacing-nav) + env(safe-area-inset-top, 0px)
+    );
+    @apply motion-safe:scroll-smooth;
+  }
+  body {
+    @apply overflow-x-clip bg-base text-lg text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-head text-balance leading-none;
+  }
+  h2 {
+    @apply mb-6 text-4xl md:text-6xl;
+  }
+  h3 {
+    @apply mb-1.5 text-2xl font-semibold;
+  }
+  p {
+    @apply max-w-xl;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-4 outline-current;
+  }
+}
