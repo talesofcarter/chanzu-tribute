@@ -31,17 +31,8 @@
   --color-deep: #123f4a;
   --color-night: #0f2328;
   --color-murram: #a8381f;
-  --spacing-nav: 3.5rem;
+  --spacing-nav: 0px;
   --spacing-section: clamp(4rem, 12vw, 8rem);
-  --animate-chalk: chalk 2.2s ease-out both;
-  @keyframes chalk {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
 }
 
 @utility wrap {
@@ -51,9 +42,7 @@
 
 @layer base {
   html {
-    scroll-padding-top: calc(
-      var(--spacing-nav) + env(safe-area-inset-top, 0px)
-    );
+    scroll-padding-top: env(safe-area-inset-top, 0px);
     @apply motion-safe:scroll-smooth;
   }
   body {
@@ -76,4 +65,8 @@
   :focus-visible {
     @apply outline-3 outline-offset-4 outline-current;
   }
+}
+
+#journey[data-live] > .wrap {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
 }
