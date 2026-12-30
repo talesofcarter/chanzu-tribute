@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { Share2 } from "lucide-react";
 import { events } from "@/data/site";
@@ -9,7 +10,7 @@ const text = [
   "Henry Absalom Chanzu (1989–2026)",
   ...events.map(
     (e) =>
-      `${e.title}: ${formatDate(e.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}. ${e.text}`,
+      `${e.title}: ${formatDate(e.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}. ${e.text}${e.map ? `\nMap: ${e.map}` : ""}`,
   ),
 ].join("\n");
 
@@ -34,7 +35,7 @@ export default function ShareButton(): React.JSX.Element {
         <Share2 size={18} aria-hidden />
         Share these dates
       </button>
-      <p className="mt-4" role="status">
+      <p className="mx-auto mt-4 text-base" role="status">
         {status}
       </p>
     </>
