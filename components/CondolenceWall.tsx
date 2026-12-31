@@ -50,7 +50,7 @@ export default function CondolenceWall(): React.JSX.Element {
 
   const onSigned = (item: Condolence) => {
     setSigned(item.id);
-    void turn(); // open the book at the latest page
+    void turn(); // back to page 1, where the new message is
   };
 
   const swipe = (e: React.PointerEvent) => {
@@ -74,7 +74,11 @@ export default function CondolenceWall(): React.JSX.Element {
             ? `${book.total.toLocaleString("en-KE")} ${book.total === 1 ? "message" : "messages"} in the book`
             : "Opening the book…"}
         </p>
-        <button type="button" className={button.dark} onClick={open}>
+        <button
+          type="button"
+          className={`${button.dark} w-full justify-center sm:w-auto`}
+          onClick={open}
+        >
           <PenLine size={18} aria-hidden />
           Sign the book
         </button>
@@ -102,8 +106,8 @@ export default function CondolenceWall(): React.JSX.Element {
             initial={{ x: direction * 16, opacity: 0 }}
             animate={{ x: 0, opacity: loading ? 0.45 : 1 }}
           >
-            {/* Newest first; the newest on each page leads. */}
-            {items.toReversed().map((c, i) => (
+            {/* The newest message on each page leads. */}
+            {items.map((c, i) => (
               <CondolenceEntry
                 key={c.id}
                 item={c}

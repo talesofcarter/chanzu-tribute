@@ -1,5 +1,4 @@
 "use client";
-
 import { useRef } from "react";
 import { X } from "lucide-react";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -83,7 +82,7 @@ export default function Nav(): React.JSX.Element {
               <X aria-hidden />
             </button>
           </div>
-          <nav aria-label="Main">
+          <nav aria-label="Main" className="mt-auto sm:mt-4">
             <ul>
               {links.map(({ id, label }) => (
                 <li key={id} className="border-b border-chalk/25">

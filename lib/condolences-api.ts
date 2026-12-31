@@ -1,7 +1,7 @@
 /**
  * Sample data layer. Replace the two function bodies with fetch calls later:
  *   GET  /api/condolences?page=<n>  -> { items, page, pageCount, total }
- *        Page 1 holds the oldest messages. Omit page to get the latest one.
+ *        Page 1 holds the newest messages and is the default.
  *   POST /api/condolences { name, message, website } -> 201 { item }
  *   errors -> 4xx/5xx { error: "Message for the visitor" }
  */
@@ -12,7 +12,7 @@ export interface Condolence {
   createdAt: string; // ISO 8601
 }
 export interface Page {
-  items: Condolence[]; // oldest first, at most PAGE_SIZE
+  items: Condolence[]; // newest first, at most PAGE_SIZE
   page: number;
   pageCount: number;
   total: number;
@@ -36,10 +36,10 @@ export async function getCondolences(page?: number): Promise<Page> {
   await wait();
   const total = store.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const current = Math.min(Math.max(page ?? pageCount, 1), pageCount);
+  const current = Math.min(Math.max(page ?? 1, 1), pageCount);
   const start = (current - 1) * PAGE_SIZE;
   return {
-    items: store.slice(start, start + PAGE_SIZE),
+    items: store.toReversed().slice(start, start + PAGE_SIZE),
     page: current,
     pageCount,
     total,

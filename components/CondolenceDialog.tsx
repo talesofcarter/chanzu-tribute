@@ -52,7 +52,7 @@ export default function CondolenceDialog({
     <dialog
       ref={ref}
       aria-labelledby="sign-title"
-      className="m-auto max-h-[90dvh] w-[min(100%-1.5rem,32rem)] border-t-8 border-murram bg-chalk p-6 text-left text-night backdrop:bg-night/70"
+      className="mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto border-t-8 border-murram bg-chalk px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-left sm:m-auto sm:max-w-lg sm:p-6 text-night backdrop:bg-night/70"
     >
       <div className="flex items-center justify-between gap-4">
         <h3 id="sign-title" className="mb-0">

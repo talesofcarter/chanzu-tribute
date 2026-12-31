@@ -46,7 +46,7 @@ export default function CondolenceEntry({
           ref={text}
           className={`whitespace-pre-line ${
             lead
-              ? "mx-auto max-w-3xl font-head text-2xl leading-snug font-light text-balance md:text-4xl"
+              ? "mx-auto max-w-3xl font-head text-xl leading-snug font-light text-balance sm:text-2xl md:text-4xl"
               : "max-w-none text-lg leading-relaxed font-light text-pretty"
           } ${open ? "" : lead ? "line-clamp-4" : "line-clamp-2"}`}
         >

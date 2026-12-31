@@ -38,11 +38,14 @@ export default function Footer(): React.JSX.Element {
 
         <div className={row}>
           <h2 className={heading}>Farewell</h2>
-          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-3 md:col-span-9">
+          <ul className="grid gap-x-8 sm:grid-cols-3 md:col-span-9">
             {events.map((e) => (
               <li key={e.date}>
-                <a className="group block min-h-11" href="#farewell">
-                  <span className="block font-head text-2xl font-light md:text-3xl">
+                <a
+                  className="group flex min-h-11 items-center justify-between gap-3 sm:block"
+                  href="#farewell"
+                >
+                  <span className="block font-head text-xl font-light sm:text-2xl md:text-3xl">
                     {formatDate(e.date, { day: "numeric", month: "long" })}
                   </span>
                   <span className="text-base underline-offset-4 group-hover:underline">
