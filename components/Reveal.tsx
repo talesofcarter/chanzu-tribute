@@ -1,58 +1,27 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useReveal, type Variant } from "@/hooks/useReveal";
 
 export default function Reveal({
   children,
   className,
   delay = 0,
+  variant = "up",
 }: Readonly<{
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
   delay?: number;
+  variant?: Variant;
 }>): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
-
-    const slide = el.animate(
-      [
-        { opacity: 0, translate: "0 2.5rem" },
-        { opacity: 1, translate: "0 0" },
-      ],
-      {
-        duration: 900,
-        delay,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: "backwards",
-      },
-    );
-    slide.pause();
-
-    const watcher = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        slide.play();
-        watcher.disconnect();
-      },
-      // A block taller than the screen can never be 60% visible, so ask less.
-      {
-        threshold: Math.min(0.6, (window.innerHeight * 0.6) / el.offsetHeight),
-      },
-    );
-    watcher.observe(el);
-
-    return () => {
-      watcher.disconnect();
-      slide.cancel();
-    };
-  }, [delay]);
-
+  useReveal(ref, delay, variant);
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      className={className}
+      aria-hidden={children ? undefined : true}
+    >
       {children}
     </div>
   );

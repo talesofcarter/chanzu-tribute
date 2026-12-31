@@ -5,6 +5,7 @@ import { events } from "@/data/site";
 import { useKenyaToday } from "@/hooks/useKenyaToday";
 import { dayStatus, formatDate } from "@/lib/dates";
 import type { DayStatus } from "@/types";
+import Reveal from "./Reveal";
 
 const labels: Record<DayStatus, string> = {
   past: "This date has passed",
@@ -23,23 +24,33 @@ export default function EventList(): React.JSX.Element {
   const today = useKenyaToday();
   return (
     <ol className="mt-8 mb-10 text-left md:mt-14 md:mb-12 md:grid md:grid-cols-3 md:text-center">
-      {events.map(({ date, title, text, map }) => {
+      {events.map(({ date, title, text, map }, i) => {
         const status: DayStatus = today ? dayStatus(date, today) : "upcoming";
         return (
           <li
             key={date}
             aria-current={status === "today" ? "date" : undefined}
-            className="group relative border-l border-chalk/30 pb-8 pl-6 last:border-transparent last:pb-0 md:border-l-0 md:pt-10 md:pb-0 md:pl-0"
+            className="group relative pb-8 pl-6 last:pb-0 md:pt-10 md:pb-0 md:pl-0"
           >
-            <span
-              aria-hidden
-              className="absolute top-1.25 left-0 hidden h-px w-full bg-chalk/30 md:block md:group-first:left-1/2 md:group-first:w-1/2 md:group-last:w-1/2"
+            <Reveal
+              variant="grow-y"
+              delay={i * 200}
+              className="absolute top-0 bottom-0 -left-px w-px origin-top bg-chalk/30 group-last:hidden md:hidden"
             />
-            <span
-              aria-hidden
+            <Reveal
+              variant="grow-x"
+              delay={i * 200}
+              className="absolute top-1.25 left-0 hidden h-px w-full bg-chalk/30 md:block md:group-first:left-1/2 md:group-first:w-1/2 md:group-last:w-1/2 origin-left"
+            />
+            <Reveal
+              variant="pop"
+              delay={i * 200}
               className={`absolute top-2 -left-1.5 size-2.75 rounded-full border md:top-0 md:left-1/2 md:-translate-x-1/2 ${spots[status]}`}
             />
-            <div className={`md:px-4 ${status === "past" ? "opacity-75" : ""}`}>
+            <Reveal
+              delay={i * 200 + 100}
+              className={`md:px-4 ${status === "past" ? "opacity-75" : ""}`}
+            >
               <time
                 dateTime={date}
                 className="flex items-baseline gap-2 font-head md:block"
@@ -70,7 +81,7 @@ export default function EventList(): React.JSX.Element {
                   Search on Google Maps
                 </a>
               )}
-            </div>
+            </Reveal>
           </li>
         );
       })}

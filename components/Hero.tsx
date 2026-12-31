@@ -123,6 +123,11 @@ function ArrangementsLink(): React.JSX.Element {
       href="#farewell"
     >
       Funeral Arrangements
+      {next && (
+        <span className="text-sm font-normal">
+          {next.title} {when}
+        </span>
+      )}
     </a>
   );
 }

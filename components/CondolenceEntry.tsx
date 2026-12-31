@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Condolence } from "@/lib/condolences-api";
+import { useReveal } from "@/hooks/useReveal";
 
 const day = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -19,6 +20,8 @@ export default function CondolenceEntry({
   signed: boolean;
 }>): React.JSX.Element {
   const text = useRef<HTMLParagraphElement>(null);
+  const row = useRef<HTMLLIElement>(null);
+  useReveal(row);
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
 
@@ -35,6 +38,7 @@ export default function CondolenceEntry({
 
   return (
     <li
+      ref={row}
       className={`wrap-anywhere ${
         lead
           ? "border-t-4 border-chalk py-8 text-center md:py-12"
