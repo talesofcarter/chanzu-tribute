@@ -1,0 +1,72 @@
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: var(--in) var(--dur, 0.9s) cubic-bezier(0.22, 1, 0.36, 1)
+      var(--delay, 0s) backwards;
+  }
+  .hero-mask {
+    --in: hero-mask;
+    --dur: 1s;
+  }
+  .hero-up {
+    --in: hero-up;
+  }
+  .hero-zoom {
+    --in: hero-zoom;
+    --dur: 1s;
+  }
+  .hero-line {
+    --in: hero-line;
+    --dur: 1s;
+  }
+  .hero-draw {
+    --in: hero-draw;
+    --dur: 1s;
+    transform-origin: left;
+  }
+  .hero-arc {
+    --in: hero-arc;
+    --dur: 0.7s;
+  }
+  .hero-fade {
+    --in: hero-fade;
+    --dur: 0.4s;
+  }
+}
+
+@keyframes hero-mask {
+  from {
+    translate: 0 115%;
+  }
+}
+@keyframes hero-up {
+  from {
+    translate: 0 1.5rem;
+    opacity: 0;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    scale: 0.85;
+    opacity: 0;
+  }
+}
+@keyframes hero-line {
+  from {
+    scale: 0;
+  }
+}
+@keyframes hero-draw {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes hero-arc {
+  from {
+    stroke-dasharray: 0 360;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
