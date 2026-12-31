@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Stack_Sans_Headline, Stack_Sans_Text } from "next/font/google";
 import { nicknames } from "@/data/site";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 const text = Stack_Sans_Text({ subsets: ["latin"], variable: "--font-text" });
 const headline = Stack_Sans_Headline({
@@ -35,7 +36,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: shareTitle, description },
   robots: { index: true, follow: true, "max-image-preview": "large" },
 };
-export const viewport: Viewport = { viewportFit: "cover", themeColor: "#123f4a" };
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#123f4a",
+};
 
 // Structured data so search engines know the page is about a person.
 const person = {
@@ -61,8 +65,11 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(person).replace(/</g, "\\u003c"),
+          }}
         />
+        <Analytics />
         {children}
       </body>
     </html>
