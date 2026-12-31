@@ -4,7 +4,11 @@ export default function Legacy(): React.JSX.Element {
   const [first, ...others] = nicknames;
 
   return (
-    <section className="pt-section" id="legacy" aria-labelledby="legacy-title">
+    <section
+      className="pt-section bg-lake"
+      id="legacy"
+      aria-labelledby="legacy-title"
+    >
       <header className="wrap border-t-4 border-b border-t-ink border-b-ink/50 py-5 text-center md:py-7">
         <h2
           id="legacy-title"

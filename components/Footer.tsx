@@ -1,57 +1,94 @@
 import { events } from "@/data/site";
 import { formatDate } from "@/lib/dates";
+import BackToTop from "./BackToTop";
 
-const links = ["about", "journey", "legacy", "contact"] as const;
+const links = [
+  { id: "about", label: "About" },
+  { id: "journey", label: "Journey" },
+  { id: "legacy", label: "Legacy" },
+  { id: "farewell", label: "Farewell dates" },
+  { id: "contact", label: "Condolences" },
+] as const;
+const full = { day: "numeric", month: "long", year: "numeric" } as const;
+const row =
+  "grid gap-3 border-t border-chalk/50 py-6 md:grid-cols-12 md:gap-8 md:py-8";
+const heading = "mb-0 text-xl md:col-span-3 md:mb-0 md:text-2xl";
+const link =
+  "inline-flex min-h-11 items-center underline-offset-4 hover:underline";
 
 export default function Footer(): React.JSX.Element {
   return (
-    <footer className="bg-lake pt-16 pb-8 text-chalk">
-      <div className="wrap grid gap-10 md:grid-cols-[2fr_1fr_1.3fr]">
-        <div>
-          <p className="mb-4 font-head text-5xl font-bold md:text-7xl">
+    <footer className="bg-lake pt-section pb-[calc(9rem+env(safe-area-inset-bottom,0px))] md:pb-24 text-chalk">
+      <div className="wrap">
+        <div className="border-t-4 border-chalk py-10 text-center md:py-16">
+          <p className="mx-auto max-w-none font-head text-[clamp(2.5rem,9vw,6rem)] leading-none font-semibold tracking-tight text-balance">
             Rest well, Achanza.
           </p>
-          Henry Absalom Chanzu
-          <br />
-          29 December 1989 – 22 December 2026
+          <p className="mx-auto mt-6 font-head text-xl font-light md:text-2xl">
+            Henry Absalom Chanzu
+          </p>
+          {/* His two dates, joined by one line, as at the top of the page. */}
+          <p className="mx-auto mt-3 flex items-center gap-3 text-sm md:text-base">
+            <time dateTime="1989-12-29">{formatDate("1989-12-29", full)}</time>
+            <span aria-hidden className="h-px flex-1 bg-chalk/50" />
+            <span className="sr-only">to</span>
+            <time dateTime="2026-12-22">{formatDate("2026-12-22", full)}</time>
+          </p>
         </div>
-        <div>
-          <h2 className="mb-2 text-xl md:text-xl">This page</h2>
-          {links.map((id) => (
-            <a
-              key={id}
-              className="block py-2 capitalize underline"
-              href={`#${id}`}
-            >
-              {id}
-            </a>
-          ))}
+
+        <div className={row}>
+          <h2 className={heading}>Farewell</h2>
+          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-3 md:col-span-9">
+            {events.map((e) => (
+              <li key={e.date}>
+                <a className="group block min-h-11" href="#farewell">
+                  <span className="block font-head text-2xl font-light md:text-3xl">
+                    {formatDate(e.date, { day: "numeric", month: "long" })}
+                  </span>
+                  <span className="text-base underline-offset-4 group-hover:underline">
+                    {e.title}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div>
-          <h2 className="mb-2 text-xl md:text-xl">Farewell</h2>
-          {events.map((e) => (
-            <a key={e.date} className="block py-2 underline" href="#farewell">
-              {e.title}, {formatDate(e.date, { day: "numeric", month: "long" })}
-            </a>
-          ))}
+
+        <nav className={row} aria-labelledby="footer-nav">
+          <h2 id="footer-nav" className={heading}>
+            This page
+          </h2>
+          <ul className="flex flex-wrap gap-x-8 text-lg font-light md:col-span-9">
+            {links.map(({ id, label }) => (
+              <li key={id}>
+                <a className={link} href={`#${id}`}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="border-t-4 border-chalk pt-10 text-center md:pt-14">
+          <p className="mx-auto font-head text-2xl leading-snug font-light text-balance md:text-3xl">
+            Remembered by the Jo-Ondiek and Kisumu Day High School communities.
+          </p>
+          <div className="mt-10 border-t border-chalk/30 pt-3">
+            <p className="mx-auto text-sm">
+              Website by{" "}
+              <a
+                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                href="https://kelvinjuma.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Kelvin Juma
+              </a>
+            </p>
+          </div>
         </div>
-        <small className="border-t-2 border-chalk/30 pt-6 text-sm md:col-span-3">
-          Remembered by the Jo-Ondiek and Kisumu Day High School communities.{" "}
-          <a className="underline" href="#top">
-            Back to top
-          </a>
-          <br />
-          Website by{" "}
-          <a
-            className="underline"
-            href="https://kelvinjuma.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Kelvin Juma
-          </a>
-        </small>
       </div>
+      <BackToTop />
     </footer>
   );
 }

@@ -4,7 +4,7 @@ import ShareButton from "./ShareButton";
 export default function Farewell(): React.JSX.Element {
   return (
     <section
-      className="wrap py-section text-center"
+      className="wrap py-section text-center bg-lake"
       id="farewell"
       aria-labelledby="farewell-title"
     >
