@@ -1,4 +1,5 @@
 import { achievements, nicknames } from "@/data/site";
+import Reveal from "./Reveal";
 
 const rows = [
   ...achievements,
@@ -18,12 +19,14 @@ export default function Legacy(): React.JSX.Element {
       aria-labelledby="legacy-title"
     >
       <header className="wrap border-t-4 border-b border-t-chalk border-b-chalk/50 py-5 text-center md:py-7">
-        <h2
-          id="legacy-title"
-          className="mb-0 text-[clamp(1.5rem,5vw,2.5rem)] font-semibold tracking-tight md:mb-0"
-        >
-          What stays with us
-        </h2>
+        <Reveal>
+          <h2
+            id="legacy-title"
+            className="mb-0 text-[clamp(1.5rem,5vw,2.5rem)] font-semibold tracking-tight md:mb-0"
+          >
+            What stays with us
+          </h2>
+        </Reveal>
       </header>
 
       <ul
@@ -31,28 +34,29 @@ export default function Legacy(): React.JSX.Element {
         className="wrap mt-8 grid grid-cols-2 text-center font-head md:mt-10 md:grid-cols-4"
       >
         <li className="col-span-full pb-5 text-[clamp(2.75rem,10vw,5rem)] leading-none font-bold tracking-tight md:pb-7">
-          {first}
+          <Reveal>{first}</Reveal>
         </li>
-        {others.map((name) => (
+        {others.map((name, i) => (
           <li
             key={name}
             className="border-t border-chalk/30 px-2 py-3 text-lg font-light md:text-xl odd:border-l md:nth-[n+3]:border-l"
           >
-            {name}
+            <Reveal delay={150 + i * 120}>{name}</Reveal>
           </li>
         ))}
       </ul>
 
       <ul className="wrap mt-section">
         {rows.map(({ title, text }) => (
-          <li
-            key={title}
-            className="grid gap-3 border-t border-chalk/50 py-6 md:grid-cols-12 md:gap-8 md:py-8"
-          >
-            <h3 className="mb-0 text-xl md:col-span-4 md:text-2xl">{title}</h3>
-            <p className="text-lg leading-relaxed font-light text-pretty md:col-span-7 md:col-start-6 md:text-xl">
-              {text}
-            </p>
+          <li key={title} className="border-t border-chalk/50 py-6 md:py-8">
+            <Reveal className="grid gap-3 md:grid-cols-12 md:gap-8">
+              <h3 className="mb-0 text-xl md:col-span-4 md:text-2xl">
+                {title}
+              </h3>
+              <p className="text-lg leading-relaxed font-light text-pretty md:col-span-7 md:col-start-6 md:text-xl">
+                {text}
+              </p>
+            </Reveal>
           </li>
         ))}
       </ul>
