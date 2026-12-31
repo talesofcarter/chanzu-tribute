@@ -8,7 +8,10 @@ import { condolenceRoutes } from "./routes/condolence.routes.js";
 const app = express();
 app.set("trust proxy", env.trustProxy);
 app.use(headers, crossOrigin);
-app.get("/healthz", (_req, res) => void res.json({ ok: true }));
+app.get(
+  "/healthz",
+  (_req, res) => void res.set("Cache-Control", "no-store").json({ ok: true }),
+);
 app.use(floodGuard);
 app.use("/api/condolences", condolenceRoutes);
 app.use(notFound);
