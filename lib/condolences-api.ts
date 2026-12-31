@@ -1,17 +1,11 @@
-/**
- * Client for the Express API in /server.
- *   GET  /api/condolences?page=<n>  -> { items, page, pageCount, total }
- *   POST /api/condolences { name, message, website } -> 201 { item }
- *   errors -> 4xx/5xx { error: "Message for the visitor" }
- */
 export interface Condolence {
   id: number;
   name: string;
   message: string;
-  createdAt: string; // ISO 8601
+  createdAt: string;
 }
 export interface Page {
-  items: Condolence[]; // newest first, at most PAGE_SIZE
+  items: Condolence[];
   page: number;
   pageCount: number;
   total: number;
@@ -19,11 +13,12 @@ export interface Page {
 
 export const IS_SAMPLE = false;
 export const PAGE_SIZE = 6;
-const url = `${process.env.NEXT_API_URL ?? ""}/api/condolences`;
+const apiBase =
+  process.env.NEXT_PUBLIC_API_URL || "https://chanzu-tribute.onrender.com";
+const url = `${apiBase.replace(/\/+$/, "")}/api/condolences`;
 
-// The CDN may serve page 1 a few seconds stale; keep the visitor's own message on it.
 let mine: Condolence | null = null;
-// A retry of the same text reuses its key, so it is stored once.
+
 let pending: { body: string; key?: string } | null = null;
 
 async function call<T>(
