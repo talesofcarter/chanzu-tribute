@@ -1,176 +1,149 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion, MotionConfig } from "framer-motion";
+import { PenLine } from "lucide-react";
 import {
   getCondolences,
-  postCondolence,
   IS_SAMPLE,
   type Condolence,
   type Page,
 } from "@/lib/condolences-api";
+import CondolenceDialog from "./CondolenceDialog";
+import CondolenceEntry from "./CondolenceEntry";
+import CondolencePager from "./CondolencePager";
 import { button } from "./ui/button";
 
-const field =
-  "block w-full border-b border-chalk/60 bg-transparent py-3 text-lg placeholder:text-chalk/75";
-const blocked = /https?:|www\.|\.(com|net|org|ke|ly|me)\b|(\d[\s().-]*){9,}/i;
-const day = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  timeZone: "Africa/Nairobi",
-});
-const empty = { name: "", message: "", website: "" };
-
 export default function CondolenceWall(): React.JSX.Element {
-  const [form, setForm] = useState(empty);
-  const [items, setItems] = useState<Condolence[]>([]);
-  const [cursor, setCursor] = useState<number | null>(null);
+  const [book, setBook] = useState<Page | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [note, setNote] = useState("");
-
-  const add = (page: Page) => {
-    setItems((old) => [
-      ...old,
-      ...page.items.filter((c) => !old.some((o) => o.id === c.id)),
-    ]);
-    setCursor(page.nextCursor);
-  };
-
-  const load = async (before?: number) => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      add(await getCondolences(before));
-    } catch {
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [direction, setDirection] = useState(1);
+  const [signed, setSigned] = useState<number | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const request = useRef(0);
+  const wanted = useRef<number | undefined>(undefined);
+  const touch = useRef<number | null>(null);
 
   useEffect(() => {
     getCondolences()
-      .then(add, () => setFailed(true))
+      .then(setBook, () => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
-  const change = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const submit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const name = form.name.trim();
-    const message = form.message.trim();
-    if (!name || message.length < 2)
-      return setNote("Enter your name and a message.");
-    if (blocked.test(`${name} ${message}`))
-      return setNote("Please remove links and phone numbers.");
-    setSending(true);
-    setNote("");
+  const turn = async (page?: number) => {
+    const ticket = ++request.current; // a slower, older request is ignored
+    wanted.current = page;
+    setLoading(true);
+    setFailed(false);
     try {
-      const item = await postCondolence({
-        name,
-        message,
-        website: form.website,
-      });
-      setItems((old) => [item, ...old]);
-      setForm(empty);
-      setNote("Thank you. Your message was received.");
-    } catch (error) {
-      setNote(
-        error instanceof Error ? error.message : "Your message was not sent.",
-      );
+      const next = await getCondolences(page);
+      if (ticket !== request.current) return;
+      setDirection(book && next.page < book.page ? -1 : 1);
+      setBook(next);
+    } catch {
+      if (ticket === request.current) setFailed(true);
     } finally {
-      setSending(false);
+      if (ticket === request.current) setLoading(false);
     }
   };
 
+  const onSigned = (item: Condolence) => {
+    setSigned(item.id);
+    void turn(); // open the book at the latest page
+  };
+
+  const swipe = (e: React.PointerEvent) => {
+    const from = touch.current;
+    touch.current = null;
+    if (from === null || !book || loading) return;
+    const moved = e.clientX - from;
+    const page = book.page + (moved < 0 ? 1 : -1);
+    if (Math.abs(moved) > 60 && page >= 1 && page <= book.pageCount)
+      void turn(page);
+  };
+
+  const open = () => dialog.current?.showModal();
+  const items = book?.items ?? [];
+
   return (
-    <div className="mx-auto mt-8 max-w-xl">
+    <div className="mx-auto mt-6 max-w-4xl text-left">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-base">
+          {book
+            ? `${book.total.toLocaleString("en-KE")} ${book.total === 1 ? "message" : "messages"} in the book`
+            : "Opening the book…"}
+        </p>
+        <button type="button" className={button.dark} onClick={open}>
+          <PenLine size={18} aria-hidden />
+          Sign the book
+        </button>
+      </div>
       {IS_SAMPLE && (
-        <p className="mx-auto mb-6 border border-chalk/60 p-3 text-sm">
+        <p className="mb-4 max-w-none border border-chalk/60 px-3 py-2 text-sm">
           Preview only: these are sample messages and nothing is saved.
         </p>
       )}
-      <form onSubmit={submit} className="space-y-4 text-left">
-        <input
-          className={field}
-          name="name"
-          aria-label="Your name"
-          placeholder="Your name"
-          maxLength={60}
-          required
-          autoComplete="name"
-          value={form.name}
-          onChange={change}
-        />
-        <textarea
-          className={field}
-          name="message"
-          aria-label="Your message"
-          placeholder="Your memory of Henry"
-          rows={3}
-          maxLength={500}
-          required
-          value={form.message}
-          onChange={change}
-        />
-        <p className="ml-auto w-fit text-sm">{form.message.length}/500</p>
-        <input
-          className="hidden"
-          name="website"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden
-          value={form.website}
-          onChange={change}
-        />
-        <div className="text-center">
-          <button type="submit" className={button.dark} disabled={sending}>
-            {sending ? "Sending…" : "Send message"}
-          </button>
-          <p className="mx-auto mt-3 text-base" role="status">
-            {note}
-          </p>
-          <p className="mx-auto text-sm">
-            Your name and message are shown publicly on this page.
-          </p>
-        </div>
-      </form>
+      <p className="text-base font-semibold" role="status">
+        {signed !== null && "Thank you. Your message was received."}
+      </p>
 
-      <ul className="mt-10 divide-y divide-chalk/30">
-        {items.map((c) => (
-          <li key={c.id} className="py-6 wrap-anywhere">
-            <p className="mx-auto text-lg leading-relaxed font-light whitespace-pre-line">
-              {c.message}
-            </p>
-            <p className="mx-auto mt-2 text-sm font-semibold">
-              {c.name}, {day.format(new Date(c.createdAt))}
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      <div aria-live="polite">
-        {loading && <p className="mx-auto py-4">Loading messages…</p>}
-        {!loading && !failed && items.length === 0 && (
-          <p className="mx-auto py-4">
+      <div
+        aria-busy={loading}
+        onPointerDown={(e) => {
+          touch.current = e.pointerType === "touch" ? e.clientX : null;
+        }}
+        onPointerUp={swipe}
+        className="mt-6 min-h-24 touch-pan-y overflow-hidden"
+      >
+        <MotionConfig reducedMotion="user">
+          <motion.ul
+            key={book?.page ?? 0}
+            initial={{ x: direction * 16, opacity: 0 }}
+            animate={{ x: 0, opacity: loading ? 0.45 : 1 }}
+          >
+            {/* Newest first; the newest on each page leads. */}
+            {items.toReversed().map((c, i) => (
+              <CondolenceEntry
+                key={c.id}
+                item={c}
+                lead={i === 0}
+                signed={c.id === signed}
+              />
+            ))}
+          </motion.ul>
+        </MotionConfig>
+        {book?.total === 0 && (
+          <p className="max-w-none border-t border-chalk/25 py-8 text-center font-head text-xl font-light">
             No messages yet. Yours can be the first.
           </p>
         )}
-        {failed && <p className="mx-auto py-4">Messages did not load.</p>}
       </div>
-      {!loading && (failed || cursor !== null) && (
-        <button
-          type="button"
-          className={button.outline}
-          onClick={() => load(cursor ?? undefined)}
+
+      {failed && (
+        <div
+          className="mt-6 flex items-center justify-between gap-3"
+          role="alert"
         >
-          {failed ? "Try again" : "Read more messages"}
-        </button>
+          <p>Messages did not load.</p>
+          <button
+            type="button"
+            className={button.outline}
+            onClick={() => turn(wanted.current)}
+          >
+            Try again
+          </button>
+        </div>
       )}
+      {book && book.pageCount > 1 && (
+        <CondolencePager
+          page={book.page}
+          count={book.pageCount}
+          busy={loading}
+          onTurn={turn}
+        />
+      )}
+      <CondolenceDialog ref={dialog} onSigned={onSigned} />
     </div>
   );
 }
