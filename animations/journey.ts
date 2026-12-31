@@ -1,7 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Scrolling plays the move: each pass carries the ball to the next chapter.
 export interface JourneyControls {
   goTo: (chapter: number) => void;
   destroy: () => void;
