@@ -19,14 +19,18 @@ export interface Page {
 
 export const IS_SAMPLE = false;
 export const PAGE_SIZE = 6;
-const url = `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/condolences`;
+const url = `${process.env.NEXT_API_URL ?? ""}/api/condolences`;
 
 // The CDN may serve page 1 a few seconds stale; keep the visitor's own message on it.
 let mine: Condolence | null = null;
 // A retry of the same text reuses its key, so it is stored once.
 let pending: { body: string; key?: string } | null = null;
 
-async function call<T>(target: string, failure: string, init?: RequestInit): Promise<T> {
+async function call<T>(
+  target: string,
+  failure: string,
+  init?: RequestInit,
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(target, { ...init, signal: AbortSignal.timeout(10_000) });
@@ -39,8 +43,12 @@ async function call<T>(target: string, failure: string, init?: RequestInit): Pro
 }
 
 export async function getCondolences(page = 1): Promise<Page> {
-  const book = await call<Page>(`${url}?page=${page}`, "Messages did not load.");
-  if (book.page !== 1 || !mine || (book.items[0]?.id ?? 0) >= mine.id) return book;
+  const book = await call<Page>(
+    `${url}?page=${page}`,
+    "Messages did not load.",
+  );
+  if (book.page !== 1 || !mine || (book.items[0]?.id ?? 0) >= mine.id)
+    return book;
   const total = book.total + 1;
   return {
     ...book,
@@ -57,14 +65,18 @@ export async function postCondolence(input: {
 }): Promise<Condolence> {
   const body = JSON.stringify(input);
   if (pending?.body !== body) pending = { body, key: crypto.randomUUID?.() };
-  const { item } = await call<{ item: Condolence }>(url, "Your message was not sent. Please try again.", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(pending.key && { "Idempotency-Key": pending.key }),
+  const { item } = await call<{ item: Condolence }>(
+    url,
+    "Your message was not sent. Please try again.",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(pending.key && { "Idempotency-Key": pending.key }),
+      },
+      body,
     },
-    body,
-  });
+  );
   pending = null;
   mine = item;
   return item;
