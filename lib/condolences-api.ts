@@ -1,7 +1,6 @@
 /**
- * Sample data layer. Replace the two function bodies with fetch calls later:
+ * Client for the Express API in /server.
  *   GET  /api/condolences?page=<n>  -> { items, page, pageCount, total }
- *        Page 1 holds the newest messages and is the default.
  *   POST /api/condolences { name, message, website } -> 201 { item }
  *   errors -> 4xx/5xx { error: "Message for the visitor" }
  */
@@ -18,31 +17,36 @@ export interface Page {
   total: number;
 }
 
-export const IS_SAMPLE = true;
+export const IS_SAMPLE = false;
 export const PAGE_SIZE = 6;
-const wait = () => new Promise((done) => setTimeout(done, 400));
+const url = `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/condolences`;
 
-const store: Condolence[] = Array.from({ length: 27 }, (_, i) => ({
-  id: i + 1,
-  name: `Sample name ${i + 1}`,
-  message:
-    i % 3 === 0
-      ? "This is a longer placeholder message, used to check how several lines of text wrap and space on a phone and on a wide screen."
-      : "This is a short placeholder message.",
-  createdAt: "2026-12-31T09:00:00+03:00",
-}));
+// The CDN may serve page 1 a few seconds stale; keep the visitor's own message on it.
+let mine: Condolence | null = null;
+// A retry of the same text reuses its key, so it is stored once.
+let pending: { body: string; key?: string } | null = null;
 
-export async function getCondolences(page?: number): Promise<Page> {
-  await wait();
-  const total = store.length;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const current = Math.min(Math.max(page ?? 1, 1), pageCount);
-  const start = (current - 1) * PAGE_SIZE;
+async function call<T>(target: string, failure: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(target, { ...init, signal: AbortSignal.timeout(10_000) });
+  } catch {
+    throw new Error(failure);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error ?? failure);
+  return data as T;
+}
+
+export async function getCondolences(page = 1): Promise<Page> {
+  const book = await call<Page>(`${url}?page=${page}`, "Messages did not load.");
+  if (book.page !== 1 || !mine || (book.items[0]?.id ?? 0) >= mine.id) return book;
+  const total = book.total + 1;
   return {
-    items: store.toReversed().slice(start, start + PAGE_SIZE),
-    page: current,
-    pageCount,
+    ...book,
+    items: [mine, ...book.items].slice(0, PAGE_SIZE),
     total,
+    pageCount: Math.ceil(total / PAGE_SIZE),
   };
 }
 
@@ -51,16 +55,17 @@ export async function postCondolence(input: {
   message: string;
   website: string;
 }): Promise<Condolence> {
-  await wait();
-  // Type "fail" as the message to preview the error state.
-  if (input.message === "fail")
-    throw new Error("Your message was not sent. Please try again.");
-  const item = {
-    id: store.length + 1,
-    name: input.name,
-    message: input.message,
-    createdAt: new Date().toISOString(),
-  };
-  store.push(item);
+  const body = JSON.stringify(input);
+  if (pending?.body !== body) pending = { body, key: crypto.randomUUID?.() };
+  const { item } = await call<{ item: Condolence }>(url, "Your message was not sent. Please try again.", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(pending.key && { "Idempotency-Key": pending.key }),
+    },
+    body,
+  });
+  pending = null;
+  mine = item;
   return item;
 }
