@@ -1,7 +1,7 @@
 import type { Chapter, FarewellEvent, Highlight, Player } from "@/types";
 
 export const player: Player = {
-  portrait: "https://unsplash.com/photos/xmeVX0l2S_w/download?force=true&w=800", // placeholder: use '/henry.jpg' from public/
+  portrait: "/portrait.jpg",
   name: "Achanza",
   position: "ST",
   rating: 94,
@@ -72,6 +72,6 @@ export const events: readonly FarewellEvent[] = [
     date: "2026-12-31",
     title: "Burial",
     text: "Chebulat, near Obujoy Police Post, just past Serem.",
-    map: "https://www.google.com/maps/search/?api=1&query=Obujoy+Police+Post+Serem",
+    map: "https://maps.app.goo.gl/UeBnv3uPNbnjHn469",
   },
 ];
