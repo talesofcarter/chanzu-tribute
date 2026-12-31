@@ -1,6 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+
+import { useRef } from "react";
+import { X } from "lucide-react";
 import { useActiveSection } from "@/hooks/useActiveSection";
 
 const ids = [
@@ -18,13 +19,6 @@ const links = [
   { id: "farewell", label: "Farewell dates" },
   { id: "contact", label: "Condolences" },
 ] as const;
-const places = [
-  "self-start",
-  "self-end",
-  "self-start",
-  "self-end",
-  "self-center",
-];
 
 function CentreSpot(): React.JSX.Element {
   return (
@@ -43,8 +37,6 @@ function CentreSpot(): React.JSX.Element {
 export default function Nav(): React.JSX.Element {
   const active = useActiveSection(ids);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
-  const calm = useReducedMotion();
   const current = links.find((l) => l.id === active)?.label;
   const close = () => dialog.current?.close();
 
@@ -54,11 +46,8 @@ export default function Nav(): React.JSX.Element {
       <button
         type="button"
         aria-haspopup="dialog"
-        onClick={() => {
-          dialog.current?.showModal();
-          setOpen(true);
-        }}
-        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30 flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-chalk/40 bg-deep px-4 text-base font-semibold shadow-lg"
+        onClick={() => dialog.current?.showModal()}
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30 flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-chalk/40 bg-deep px-4 text-base font-semibold text-chalk shadow-lg"
       >
         <CentreSpot />
         Menu
@@ -69,68 +58,48 @@ export default function Nav(): React.JSX.Element {
         )}
       </button>
 
+      {/* A click on the dimmed page, outside the panel, closes it. */}
       <dialog
         ref={dialog}
-        onClose={() => setOpen(false)}
+        onClick={(e) => e.target === e.currentTarget && close()}
         aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-full max-w-none flex-col bg-lake px-6 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-chalk open:flex"
+        className="m-0 ml-auto h-dvh max-h-none w-[min(22rem,85vw)] bg-lake text-chalk backdrop:bg-night/60 motion-safe:transition-transform motion-safe:duration-300 motion-safe:starting:open:translate-x-full"
       >
-        <div className="flex items-center justify-between">
-          <a
-            href="#top"
-            onClick={close}
-            className="py-2 font-head text-2xl font-bold"
-          >
-            Achanza
-          </a>
-          <button
-            type="button"
-            onClick={close}
-            className="min-h-12 cursor-pointer px-2 font-semibold underline"
-          >
-            Close
-          </button>
-        </div>
-        {open && (
-          <nav
-            aria-label="Main"
-            className="relative mx-auto my-4 flex w-full max-w-lg flex-1 flex-col"
-          >
-            {/* The five links are joined like a passing move. */}
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="absolute inset-0 size-full fill-none stroke-chalk/40"
-              aria-hidden="true"
+        <div className="flex h-full flex-col overflow-y-auto px-6 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <div className="flex items-center justify-between border-b-4 border-chalk pb-3">
+            <a
+              href="#top"
+              onClick={close}
+              className="py-2 font-head text-2xl font-bold"
             >
-              <motion.path
-                d="M15 10L85 30L15 50L85 70L50 90"
-                strokeWidth="0.4"
-                initial={{ pathLength: calm ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.9, ease: "easeInOut" }}
-              />
-            </svg>
-            {links.map(({ id, label }, n) => (
-              <div
-                key={id}
-                className="relative flex flex-1 flex-col justify-center"
-              >
-                <motion.a
-                  href={`#${id}`}
-                  onClick={close}
-                  aria-current={active === id ? "location" : undefined}
-                  className={`${places[n]} bg-lake px-3 py-2 font-head text-3xl font-bold underline-offset-8 aria-[current]:underline sm:text-5xl`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: calm ? 0 : 0.1 + n * 0.14 }}
-                >
-                  {label}
-                </motion.a>
-              </div>
-            ))}
+              Achanza
+            </a>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close menu"
+              className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-white/15"
+            >
+              <X aria-hidden />
+            </button>
+          </div>
+          <nav aria-label="Main">
+            <ul>
+              {links.map(({ id, label }) => (
+                <li key={id} className="border-b border-chalk/25">
+                  <a
+                    href={`#${id}`}
+                    onClick={close}
+                    aria-current={active === id ? "location" : undefined}
+                    className="flex min-h-16 items-center border-l-4 border-transparent pl-4 font-head text-2xl font-light hover:bg-white/10 aria-[current]:border-chalk aria-[current]:font-bold"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
-        )}
+        </div>
       </dialog>
     </>
   );
